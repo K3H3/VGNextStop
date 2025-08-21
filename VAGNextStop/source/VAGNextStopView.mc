@@ -99,7 +99,9 @@ class VAGNextStopView extends Ui.View {
 
     function _onStopsResponse(code as Lang.Number, data as Null or Lang.Dictionary or Lang.String) as Void {
         if (code == 200 && data != null) {
+            System.println(data.toString());
             var list = null;
+            var stopsWithDistance = [];
 
             if (data.hasKey("Haltestellen")) {
                 list = data["Haltestellen"];
@@ -116,15 +118,34 @@ class VAGNextStopView extends Ui.View {
                     if (tempStopName.hasKey("Latitude") && tempStopName.hasKey("Longitude")) {
                         var tempStopNameLat = tempStopName["Latitude"] + 0.0; // ensure Float
                         var tempStopNameLon = tempStopName["Longitude"] + 0.0;
-                        System.println("lat1=" + _lastLat + " lon1=" + _lastLon +
-                                       " lat2=" + tempStopNameLat + " lon2=" + tempStopNameLon);
                         // Pass degrees directly to distance
                         var d = haversineDistance(_lastLat, _lastLon, tempStopNameLat, tempStopNameLon);
-                        System.println("dist=" + d.format("%d"));
+                        stopsWithDistance.add({
+                            "distance" => d,
+                            "stopName" => tempStopName["Haltestellenname"],
+                            "VGNId" => tempStopName["VGNKennung"],
+                            "VAGKennung" => tempStopName["VAGKennung"],
+                            "products" => tempStopName["Produkte"]
+                        });
+
+
                         if (d < bestDist) {
                             bestDist = d;
                             bestStopName = tempStopName;
                         }
+
+                        var n = stopsWithDistance.size();
+                        for (var j = 0; j < n - 1; j += 1) {
+                            for (var k = 0; k < n - j - 1; k += 1) {
+                                if (stopsWithDistance[k]["distance"] > stopsWithDistance[k + 1]["distance"]) {
+                                    var temp = stopsWithDistance[k];
+                                    stopsWithDistance[k] = stopsWithDistance[k + 1];
+                                    stopsWithDistance[k + 1] = temp;
+                                }
+                            }
+                        }
+                      
+                        System.println("Sorted Stops: " + stopsWithDistance.toString());
                     }
                 }
                 if (bestStopName != null && bestStopName.hasKey("Haltestellenname")) {
