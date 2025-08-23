@@ -133,21 +133,30 @@ class VAGNextStopView extends Ui.View {
                             bestDist = d;
                             bestStopName = tempStopName;
                         }
-
-                        var n = stopsWithDistance.size();
-                        for (var j = 0; j < n - 1; j += 1) {
-                            for (var k = 0; k < n - j - 1; k += 1) {
-                                if (stopsWithDistance[k]["distance"] > stopsWithDistance[k + 1]["distance"]) {
-                                    var temp = stopsWithDistance[k];
-                                    stopsWithDistance[k] = stopsWithDistance[k + 1];
-                                    stopsWithDistance[k + 1] = temp;
-                                }
-                            }
-                        }
-                      
-                        System.println("Sorted Stops: " + stopsWithDistance.toString());
                     }
                 }
+
+                // Only sort if more than 5 entries
+                if (stopsWithDistance.size() > 5) {
+                    var n = stopsWithDistance.size();
+                    for (var j = 0; j < n - 1; j += 1) {
+                        for (var k = 0; k < n - j - 1; k += 1) {
+                            if (stopsWithDistance[k]["distance"] > stopsWithDistance[k + 1]["distance"]) {
+                                var temp = stopsWithDistance[k];
+                                stopsWithDistance[k] = stopsWithDistance[k + 1];
+                                stopsWithDistance[k + 1] = temp;
+                            }
+                        }
+                    }
+                }
+
+                var sortedStopsStr = "";
+                var maxPrint = (stopsWithDistance.size() < 5) ? stopsWithDistance.size() : 5;
+                for (var idx = 0; idx < maxPrint; idx += 1) {
+                    sortedStopsStr += stopsWithDistance[idx].toString() + " ";
+                }
+                System.println("Sorted Stops: " + sortedStopsStr);
+
                 if (bestStopName != null && bestStopName.hasKey("Haltestellenname")) {
                     _status = "Nächste Haltestelle:";
                     _stopName = bestStopName["Haltestellenname"];
